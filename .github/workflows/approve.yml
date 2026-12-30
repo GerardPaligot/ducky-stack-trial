@@ -1,0 +1,22 @@
+name: approve
+on:
+  workflow_dispatch:
+    inputs:
+      numbers:
+        description: Pull requests to approve, separated by spaces
+        required: true
+permissions:
+  pull-requests: write
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBERS: ${{ inputs.numbers }}
+          REPO: ${{ github.repository }}
+        run: |
+          for n in $NUMBERS; do
+            case $n in *[!0-9]*) echo "Not a number"; exit 1;; esac
+            gh pr review "$n" -R "$REPO" --approve --body "Bot approval for the trial"
+          done
